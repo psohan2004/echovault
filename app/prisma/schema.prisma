@@ -1,0 +1,196 @@
+generator client {
+    provider = "prisma-client-js"
+    binaryTargets = ["native", "linux-musl-arm64-openssl-3.0.x"]
+    output = "/home/ubuntu/digital_time_capsule/node_modules/.prisma/client"
+}
+
+datasource db {
+    provider = "postgresql"
+    url      = env("DATABASE_URL")
+}
+
+model User {
+  id             String          @id @default(cuid())
+  email          String          @unique
+  name           String?
+  password       String?
+  createdAt      DateTime        @default(now())
+  updatedAt      DateTime        @updatedAt
+  accounts       Account[]
+  capsules       Capsule[]
+  collaborations Collaboration[]
+  comments       Comment[]
+  reactions      Reaction[]
+  sessions       Session[]
+
+  @@map("users")
+}
+
+model Account {
+  id                String  @id @default(cuid())
+  userId            String
+  type              String
+  provider          String
+  providerAccountId String
+  refresh_token     String?
+  access_token      String?
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String?
+  session_state     String?
+  user              User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerAccountId])
+  @@map("accounts")
+}
+
+model Session {
+  id           String   @id @default(cuid())
+  sessionToken String   @unique
+  userId       String
+  expires      DateTime
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("sessions")
+}
+
+model VerificationToken {
+  identifier String
+  token      String   @unique
+  expires    DateTime
+
+  @@unique([identifier, token])
+  @@map("verificationtokens")
+}
+
+model Capsule {
+  id              String           @id @default(cuid())
+  uuid            String           @unique @default(cuid())
+  accessCode      String           @unique
+  title           String
+  description     String?
+  theme           CapsuleTheme     @default(PERSONAL_GROWTH)
+  unlockDate      DateTime
+  isPublic        Boolean          @default(false)
+  isUnlocked      Boolean          @default(false)
+  createdAt       DateTime         @default(now())
+  updatedAt       DateTime         @updatedAt
+  creatorId       String
+  creator         User             @relation(fields: [creatorId], references: [id], onDelete: Cascade)
+  collaborations  Collaboration[]
+  comments        Comment[]
+  guestAccessLogs GuestAccessLog[]
+  media           Media[]
+  reactions       Reaction[]
+
+  @@map("capsules")
+}
+
+model Media {
+  id          String    @id @default(cuid())
+  capsuleId   String
+  type        MediaType
+  url         String
+  blurUrl     String?
+  title       String?
+  description String?
+  order       Int       @default(0)
+  createdAt   DateTime  @default(now())
+  capsule     Capsule   @relation(fields: [capsuleId], references: [id], onDelete: Cascade)
+
+  @@map("media")
+}
+
+model Collaboration {
+  id        String            @id @default(cuid())
+  capsuleId String
+  userId    String
+  role      CollaborationRole @default(CONTRIBUTOR)
+  invitedAt DateTime          @default(now())
+  joinedAt  DateTime?
+  capsule   Capsule           @relation(fields: [capsuleId], references: [id], onDelete: Cascade)
+  user      User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([capsuleId, userId])
+  @@map("collaborations")
+}
+
+model Reaction {
+  id        String       @id @default(cuid())
+  capsuleId String
+  userId    String
+  type      ReactionType
+  createdAt DateTime     @default(now())
+  capsule   Capsule      @relation(fields: [capsuleId], references: [id], onDelete: Cascade)
+  user      User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([capsuleId, userId, type])
+  @@map("reactions")
+}
+
+model Comment {
+  id        String   @id @default(cuid())
+  capsuleId String
+  userId    String
+  content   String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  capsule   Capsule  @relation(fields: [capsuleId], references: [id], onDelete: Cascade)
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("comments")
+}
+
+model GuestAccessLog {
+  id         String   @id @default(cuid())
+  capsuleId  String
+  ipAddress  String
+  userAgent  String?
+  accessedAt DateTime @default(now())
+  capsule    Capsule  @relation(fields: [capsuleId], references: [id], onDelete: Cascade)
+
+  @@map("guest_access_logs")
+}
+
+enum CapsuleTheme {
+  BIRTHDAY
+  ANNIVERSARY
+  LOVE
+  FRIENDSHIP
+  PERSONAL_GROWTH
+  CELEBRATION
+  MEMORIES
+  ACHIEVEMENT
+
+  @@map("capsule_theme")
+}
+
+enum MediaType {
+  IMAGE
+  VIDEO
+  AUDIO
+  TEXT
+  DOCUMENT
+
+  @@map("media_type")
+}
+
+enum CollaborationRole {
+  OWNER
+  CONTRIBUTOR
+  VIEWER
+
+  @@map("collaboration_role")
+}
+
+enum ReactionType {
+  HEART
+  LAUGH
+  CRY
+  SURPRISED
+  THUMBS_UP
+  FIRE
+
+  @@map("reaction_type")
+}

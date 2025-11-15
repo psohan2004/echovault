@@ -1,0 +1,103 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+ 
+@layer base {
+  :root {
+    /* EchoVault New Color Palette */
+    --echo-background: #080B38;
+    --echo-background-alt: #133155;
+    --echo-accent: #522377;
+    --echo-shadows: #36195B;
+    --echo-hover: #254D70;
+    --echo-foreground: #ffffff;
+    --echo-foreground-soft: #f8f9fa;
+    
+    /* Legacy variables for compatibility */
+    --echo-dark-teal: #522377;
+    --echo-darker-teal: #36195B;
+    --echo-medium-gray: #254D70;
+    --echo-light-gray: #f8f9fa;
+    --echo-very-dark: #080B38;
+    --echo-almost-white: #ffffff;
+    
+    /* Updated Shadcn/UI variables with new palette */
+    --background: 210 67% 13%; /* #080B38 converted to HSL */
+    --foreground: 0 0% 100%; /* #ffffff */
+    --card: 210 67% 13%; /* #080B38 */
+    --card-foreground: 0 0% 100%; /* #ffffff */
+    --popover: 210 67% 13%; /* #080B38 */
+    --popover-foreground: 0 0% 100%; /* #ffffff */
+    --primary: 288 46% 25%; /* #522377 */
+    --primary-foreground: 0 0% 100%; /* #ffffff */
+    --secondary: 258 47% 22%; /* #36195B */
+    --secondary-foreground: 0 0% 100%; /* #ffffff */
+    --muted: 258 47% 22%; /* #36195B */
+    --muted-foreground: 0 0% 97%; /* #f8f9fa */
+    --accent: 288 46% 25%; /* #522377 */
+    --accent-foreground: 0 0% 100%; /* #ffffff */
+    --destructive: 0 84.2% 60.2%;
+    --destructive-foreground: 210 40% 98%;
+    --border: 258 47% 22%; /* #36195B */
+    --input: 258 47% 22%; /* #36195B */
+    --ring: 288 46% 25%; /* #522377 */
+    --radius: 0.5rem;
+  }
+ 
+  .dark {
+    /* EchoVault Dark Theme - Using new palette */
+    --background: 210 67% 13%; /* #080B38 */
+    --foreground: 0 0% 100%; /* #ffffff */
+    --card: 210 67% 13%; /* #080B38 */
+    --card-foreground: 0 0% 100%; /* #ffffff */
+    --popover: 210 67% 13%; /* #080B38 */
+    --popover-foreground: 0 0% 100%; /* #ffffff */
+    --primary: 288 46% 25%; /* #522377 */
+    --primary-foreground: 0 0% 100%; /* #ffffff */
+    --secondary: 258 47% 22%; /* #36195B */
+    --secondary-foreground: 0 0% 100%; /* #ffffff */
+    --muted-foreground: 0 0% 97%; /* #f8f9fa */
+    --accent: 288 46% 25%; /* #522377 */
+    --accent-foreground: 0 0% 100%; /* #ffffff */
+    --destructive: 0 62.8% 30.6%;
+    --destructive-foreground: 0 0% 100%; /* #ffffff */
+    --border: 258 47% 22%; /* #36195B */
+    --input: 258 47% 22%; /* #36195B */
+    --ring: 288 46% 25%; /* #522377 */
+  }
+}
+ 
+@layer base {
+  * {
+    @apply border-border;
+  }
+  body {
+    @apply bg-background text-foreground;
+    /* Force EchoVault dark theme by default */
+    background-color: var(--echo-background);
+    color: var(--echo-foreground);
+  }
+  
+  /* Ensure dark mode is always active */
+  html {
+    @apply dark;
+  }
+  
+  /* Custom scrollbar styling */
+  ::-webkit-scrollbar {
+    width: 8px;
+  }
+  
+  ::-webkit-scrollbar-track {
+    background: var(--echo-background-alt);
+  }
+  
+  ::-webkit-scrollbar-thumb {
+    background: var(--echo-accent);
+    border-radius: 4px;
+  }
+  
+  ::-webkit-scrollbar-thumb:hover {
+    background: var(--echo-hover);
+  }
+}
